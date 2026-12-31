@@ -1,0 +1,14 @@
+
+services:
+  dbt-bq-dtc:
+    build:
+      context: .
+      target: dbt-bigquery
+    image: dbt/bigquery
+
+    volumes:
+      - .:/usr/app
+      - ${HOME}/.dbt:/root/.dbt
+      - ${PWD}/my-key.json:/.google/credentials/my-key.json:ro
+
+    network_mode: host

@@ -1,0 +1,42 @@
+id: yellow_green_taxi
+namespace: de.zoomcamp
+description: Load NYC TLC Yellow, Green, and FHV taxi CSVs into Postgres, with monthly scheduling and date-range backfills.
+
+inputs:
+  - id: taxi_types
+    type: STRING
+    defaults: yellow,green
+    description: "Comma-separated taxi types: yellow, green, fhv, or a combination."
+  - id: start_date
+    type: DATE
+    required: false
+    description: "Inclusive backfill start date in YYYY-MM-DD format. Leave blank for the previous complete month."
+  - id: end_date
+    type: DATE
+    required: false
+    description: "Inclusive backfill end date in YYYY-MM-DD format. Leave blank with start_date."
+
+tasks:
+  - id: ingest_taxi_data
+    type: io.kestra.plugin.scripts.python.Commands
+    containerImage: nyc-taxi-ingest:local
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      networkMode: ny_taxi_network
+    env:
+      PG_USER: root
+      PG_PASSWORD: root
+      PG_HOST: pgdatabase
+      PG_PORT: "5432"
+      PG_DATABASE: ny_taxi
+    commands:
+      - >-
+        python /app/pipeline/ingest_data.py --taxi-types "{{ inputs.taxi_types }}"
+        --start-date "{{ inputs.start_date | default('') }}"
+        --end-date "{{ inputs.end_date | default('') }}"
+    timeout: PT12H
+
+triggers:
+  - id: monthly_schedule
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 3 1 * *"

@@ -1,0 +1,14 @@
+bq-dbt-workshop:
+  outputs:
+    dev:
+      dataset: dbt_maxwelloduor
+      fixed_retries: 1
+      keyfile: /mnt/c/Users/Hawkins/Desktop/Data-Engineering--main/Data-Engineering--main/dbt-project/my-key.json
+      location: EU
+      method: service-account
+      priority: interactive
+      project: ny-taxi-456709
+      threads: 4
+      timeout_seconds: 300
+      type: bigquery
+  target: dev
